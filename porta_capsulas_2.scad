@@ -3,13 +3,13 @@ l_base = 54;
 a_paredes = 3;
 l_paredes = 3;
 
-l_braco = 5;
+l_braco = 6;
 
 
-d_gancho = 3.35;
+d_gancho = 3.4;
 l_gancho = l_braco;
 p_gancho = 4;
-a_gancho = 270;
+a_gancho = 245;
 
 module gancho() {
     rotate( -90, [ 0, 1, 0 ] )
@@ -19,7 +19,7 @@ module gancho() {
                 square( [ p_gancho / 2, l_gancho ] );
 }
 
-del_gancho = 0.8;
+del_gancho = 0.6;
 
 translate( [ l_base / 2, l_base / 2 - del_gancho, d_gancho / 2 + a_paredes ] )
     gancho();
