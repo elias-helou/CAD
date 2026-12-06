@@ -11,14 +11,14 @@ junta_altura = 4
 base_raio = 27
 base_altura = conjunto_altura - junta_altura - haste_altura + sobreposicao
 
-haste_dist_baixo = 11 - sobreposicao
+haste_dist_baixo = 12 - sobreposicao
 haste_dist_alto = 16
 
 haste_voltas = 1
 
 haste_raio = 4.0
 haste_raios = [
-    ( 0.0, haste_raio + 23 - haste_dist_baixo + 4 ),
+    ( 0.0, haste_raio + 23 - haste_dist_baixo + 3 ),
     ( 0.1, haste_raio + 2 ),
     ( 0.2, haste_raio ),
     ( 0.4, haste_raio ),
@@ -95,11 +95,18 @@ furos = [
 
 placa = placa.cut( *furos )
 
-pe = haste.fuse( base, *copias, placa )
+nucleo_lado = 13
+nucleo_altura = conjunto_altura - base_altura + sobreposicao
+nucleo_giro = -360 * haste_voltas * nucleo_altura / haste_altura
 
-# pe = pe.fuse(
-#     b3d.Cylinder( 6, conjunto_altura - base_altura + sobreposicao, align = alinhamento )
-# )
+nucleo = b3d.Solid.extrude_linear_with_rotation(
+    b3d.Rectangle( nucleo_lado, nucleo_lado ).face(),
+    ( 0, 0, 0 ),
+    ( 0, 0, nucleo_altura ),
+    nucleo_giro,
+)
+
+pe = haste.fuse( base, *copias, placa, nucleo )
 
 anel = b3d.Pos( 0, 0, -1 ) * (
     b3d.Cylinder( 40, 50, align = alinhamento )
