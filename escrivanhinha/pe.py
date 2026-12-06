@@ -4,8 +4,8 @@ import build123d as b3d
 
 sobreposicao = 1e-2
 
-haste_altura = 160
-conjunto_altura = 175
+haste_altura = 150
+conjunto_altura = 165
 
 junta_altura = 4
 base_raio = 27
@@ -14,7 +14,7 @@ base_altura = conjunto_altura - junta_altura - haste_altura + sobreposicao
 haste_dist_baixo = 11 - sobreposicao
 haste_dist_alto = 16
 
-haste_voltas = 2
+haste_voltas = 1
 
 haste_raio = 4.0
 haste_raios = [
@@ -28,14 +28,12 @@ haste_raios = [
     ( 1.0, haste_raio + 2 )
 ]
 
-haste_oscilacoes = 2
-
 def r( h ):
     retval = haste_dist_baixo + ( haste_dist_alto - haste_dist_baixo ) * h / haste_altura
-    retval *= ( 1 + 0.4 * math.sin( h / haste_altura * haste_oscilacoes * 2 * math.pi ) )
+    retval *= ( 1 +  math.exp( -( h - 0.7 * haste_altura ) ** 2 / 500  ) )
     return retval
 
-haste_controles = 10 * max( ( haste_voltas, haste_oscilacoes ) )
+haste_controles = 10 * haste_voltas
 
 controles = [ ( 0, haste_dist_baixo, 0 ) ]
 for i in range( 1, haste_controles ):
@@ -54,11 +52,15 @@ for t, raio in haste_raios:
     perfil = b3d.Pos( centro ) * b3d.Circle( raio )
     perfis.append( perfil )
 
-haste = b3d.sweep( perfis, trajetoria, multisection = True, normal = ( 0, 0, 1 ) )
+haste = b3d.sweep(
+    perfis,
+    trajetoria,
+    multisection = True,
+    normal = ( 0, 0, 1 )
+)
 
 numero_hastes = 6
 passo_angular = 360 / numero_hastes
-
 
 copias = []
 for i in range( 1, numero_hastes ):
@@ -68,8 +70,7 @@ for i in range( 1, numero_hastes ):
 alinhamento = ( b3d.Align.CENTER, b3d.Align.CENTER, b3d.Align.MIN )
 base = b3d.Pos( 0, 0, -base_altura + sobreposicao ) * b3d.Cylinder( base_raio, base_altura, align = alinhamento )
 
-
-junta_lado = 58
+junta_lado = 60
 z_placa = haste_altura - sobreposicao
 placa = b3d.Pos( 0, 0, z_placa ) * b3d.Box(
     junta_lado,
@@ -85,15 +86,20 @@ furo = b3d.CounterSinkHole(
     depth = junta_altura + 1,
 )
 
+furo_pos = junta_lado / 2 - 8
 furos = [
     b3d.Pos( x, y, z_placa ) * b3d.Rot( X = 180 ) * furo
-    for x in ( -21, 21 )
-    for y in ( -21, 21 )
+    for x in ( -furo_pos, furo_pos )
+    for y in ( -furo_pos, furo_pos )
 ]
 
 placa = placa.cut( *furos )
 
 pe = haste.fuse( base, *copias, placa )
+
+# pe = pe.fuse(
+#     b3d.Cylinder( 6, conjunto_altura - base_altura + sobreposicao, align = alinhamento )
+# )
 
 anel = b3d.Pos( 0, 0, -1 ) * (
     b3d.Cylinder( 40, 50, align = alinhamento )
