@@ -96,8 +96,8 @@ placa = placa.cut( *furos )
 pe = haste.fuse( base, *copias, placa )
 
 anel = b3d.Pos( 0, 0, -1 ) * (
-    b3d.Cylinder( 40, 6, align = alinhamento )
-    - b3d.Cylinder( base_raio, 6, align = alinhamento )
+    b3d.Cylinder( 40, 50, align = alinhamento )
+    - b3d.Cylinder( base_raio, 50, align = alinhamento )
 )
 
 pe = pe.cut( anel )
